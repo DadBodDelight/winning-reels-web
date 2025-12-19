@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Winning Reels</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body{margin:0;background:#111;display:flex;align-items:center;justify-content:center;height:100vh;font-family:Helvetica,Arial,sans-serif;color:#fff}
+    #machine{background:#222;border-radius:12px;padding:20px;box-shadow:0 0 20px rgba(0,0,0,.5);text-align:center}
+    #reels{display:flex;margin:0 auto 15px}
+    .reel{width:80px;height:80px;border:2px solid #444;background:#000;border-radius:8px;margin:0 5px;font-size:40px;line-height:80px;overflow:hidden}
+    button{padding:12px 24px;font-size:18px;border:none;border-radius:6px;background:#f5c400;color:#111;font-weight:700;cursor:pointer}
+    button:disabled{background:#666;color:#333;cursor:not-allowed}
+    #coins{margin-bottom:10px;font-size:18px}
+    #msg{height:22px;margin-top:10px;font-size:16px}
+  </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4075697234617065" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="machine">
+  <div id="coins">Coins: <span id="bal">1000</span></div>
+  <div id="reels">
+    <div class="reel" id="r1">🍒</div>
+    <div class="reel" id="r2">🍒</div>
+    <div class="reel" id="r3">🍒</div>
+  </div>
+  <button id="spinBtn">SPIN 10</button>
+  <div id="msg"></div>
+</div>
+
+<script>
+const symbols=["🍒","🍋","🍇","🔔","⭐","7️⃣"];
+const reels=[document.getElementById('r1'),document.getElementById('r2'),document.getElementById('r3')];
+const balEl=document.getElementById('bal'),msg=document.getElementById('msg'),btn=document.getElementById('spinBtn');
+let coins=localStorage.coins?+localStorage.coins:1000;
+balEl.textContent=coins;
+
+btn.addEventListener('click',()=>{
+  if(coins<10){msg.textContent="Not enough coins!";return;}
+  coins-=10;balEl.textContent=coins;btn.disabled=true;msg.textContent="";
+  spinsLeft=3;results=[];
+  reels.forEach((r,i)=>spin(r,i));
+});
+
+function spin(reel,idx){
+  let count=0;
+  const tot=15+Math.floor(Math.random()*10);
+  const int=setInterval(()=>{
+    count++;
+    reel.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+    if(count>=tot){
+      clearInterval(int);
+      results[idx]=reel.textContent;
+      spinsLeft--;
+      if(!spinsLeft) finish();
+    }
+  },60);
+}
+
+function finish(){
+  btn.disabled=false;
+  localStorage.coins=coins;
+  const [a,b,c]=results;
+  let win=0;
+  if(a===b&&b===c) win=100;          // jackpot
+  else if(a===b||b===c||a===c) win=20; // pair
+  if(win){
+    coins+=win;balEl.textContent=coins;msg.textContent=`WIN ${win} coins!`;
+  }else{msg.textContent="Try again";}
+}
+</script>
+</body>
+</html>
